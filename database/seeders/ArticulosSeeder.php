@@ -88,3 +88,4 @@ class ArticulosSeeder extends Seeder
         DB::table('articulos')->insert($articulos);
     }
 }
+//'disponible', 'en_prestamo', 'mantenimiento', 'dado_de_baja', estados posibles para articulos
