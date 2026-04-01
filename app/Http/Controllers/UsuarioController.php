@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 
+use App\Models\Usuario;
+use App\Models\Rol;
+
 class UsuarioController extends Controller
 {
     /**
@@ -11,7 +14,8 @@ class UsuarioController extends Controller
      */
     public function index()
     {
-        //
+        $usuarios = Usuario::with('rol')->get();
+        return view('usuarios.index', compact('usuarios'));
     }
 
     /**
@@ -19,7 +23,8 @@ class UsuarioController extends Controller
      */
     public function create()
     {
-        //
+        $roles = Rol::all();
+        return view('usuarios.create', compact('roles'));
     }
 
     /**
@@ -27,7 +32,22 @@ class UsuarioController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'nombre' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:usuarios,email',
+            'password' => 'required|string|min:8|confirmed',
+            'rol_id' => 'required|exists:roles,id',
+            'contacto' => 'nullable|string|max:255',
+            'activo' => 'boolean',
+        ]);
+
+        $data = $request->only('nombre', 'email', 'rol_id', 'contacto', 'activo');
+        $data['password'] = bcrypt($request->password);
+
+        Usuario::create($data);
+
+        return redirect()->route('usuarios.index')
+                         ->with('success', 'Usuario creado exitosamente.');
     }
 
     /**
@@ -35,7 +55,8 @@ class UsuarioController extends Controller
      */
     public function show(string $id)
     {
-        //
+        $usuario = Usuario::with('rol')->findOrFail($id);
+        return view('usuarios.show', compact('usuario'));
     }
 
     /**
@@ -43,7 +64,9 @@ class UsuarioController extends Controller
      */
     public function edit(string $id)
     {
-        //
+        $usuario = Usuario::with('rol')->findOrFail($id);
+        $roles = Rol::all();
+        return view('usuarios.edit', compact('usuario', 'roles'));
     }
 
     /**
@@ -51,7 +74,23 @@ class UsuarioController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        $request->validate([
+            'nombre' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:usuarios,email,' . $id,
+            'password' => 'nullable|string|min:8|confirmed',
+            'rol_id' => 'required|exists:roles,id',
+        ]);
+
+        $usuario = Usuario::findOrFail($id);
+        $usuario->update($request->only('nombre', 'email', 'rol_id'));
+
+        if ($request->filled('password')) {
+            $usuario->password = bcrypt($request->password);
+            $usuario->save();
+        }
+
+        return redirect()->route('usuarios.index')
+                         ->with('success', 'Usuario actualizado exitosamente.');
     }
 
     /**
@@ -59,6 +98,16 @@ class UsuarioController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        $usuario = Usuario::findOrFail($id);
+
+        if ($usuario->prestamos()->exists()) {
+            return redirect()->route('usuarios.index')
+                             ->with('error', 'No se puede eliminar un usuario con préstamos activos o históricos asociados.');
+        }
+
+        $usuario->delete();
+
+        return redirect()->route('usuarios.index')
+                         ->with('success', 'Usuario eliminado exitosamente.');
     }
 }
