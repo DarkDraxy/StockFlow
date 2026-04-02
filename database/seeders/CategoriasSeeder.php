@@ -11,11 +11,11 @@ class CategoriasSeeder extends Seeder
     public function run(): void
     {
         $categorias = [
-            ['id' => Str::uuid(), 'nombre' => 'Electrónica'],
-            ['id' => Str::uuid(), 'nombre' => 'Herramientas'],
-            ['id' => Str::uuid(), 'nombre' => 'Mobiliario'],
-            ['id' => Str::uuid(), 'nombre' => 'Equipos de oficina'],
-            ['id' => Str::uuid(), 'nombre' => 'Material didáctico'],
+            ['nombre' => 'Electrónica'],
+            ['nombre' => 'Herramientas'],
+            ['nombre' => 'Mobiliario'],
+            ['nombre' => 'Equipos de oficina'],
+            ['nombre' => 'Material didáctico'],
         ];
 
         DB::table('categorias')->insert($categorias);

@@ -14,14 +14,9 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->string('password');
             $table->string('contacto')->nullable();
-            $table->uuid('rol_id');
+            $table->foreignId('rol_id')->constrained('roles')->onDelete('restrict');
             $table->boolean('activo')->default(true);
             $table->timestamps();
-
-            $table->foreign('rol_id')
-                  ->references('id')
-                  ->on('roles')
-                  ->onDelete('restrict');
         });
     }
 

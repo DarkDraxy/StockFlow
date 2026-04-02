@@ -9,8 +9,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('prestamos', function (Blueprint $table) {
-            $table->uuid('id')->primary();
-            $table->uuid('articulo_id');
+            $table->id();
+            $table->foreignId('articulo_id')->constrained('articulos')->onDelete('restrict');
             $table->string('solicitante_id');
             $table->string('custodio_id');
             $table->string('estado');
@@ -20,11 +20,6 @@ return new class extends Migration
             $table->timestamp('fecha_devolucion')->nullable();
             $table->string('estado_devolucion')->nullable();
             $table->timestamps();
-
-            $table->foreign('articulo_id')
-                  ->references('id')
-                  ->on('articulos')
-                  ->onDelete('restrict');
 
             $table->foreign('solicitante_id')
                   ->references('id')

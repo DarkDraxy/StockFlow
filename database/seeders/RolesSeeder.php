@@ -11,9 +11,9 @@ class RolesSeeder extends Seeder
     public function run(): void
     {
         $roles = [
-            ['id' => Str::uuid(), 'nombre' => 'Administrador'],
-            ['id' => Str::uuid(), 'nombre' => 'Custodio'],
-            ['id' => Str::uuid(), 'nombre' => 'Solicitante'],
+            ['nombre' => 'Administrador'],
+            ['nombre' => 'Custodio'],
+            ['nombre' => 'Solicitante'],
         ];
 
         DB::table('roles')->insert($roles);

@@ -9,19 +9,16 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('articulos', function (Blueprint $table) {
-            $table->uuid('id')->primary();
+            $table->id();
             $table->string('nombre');
             $table->string('foto')->nullable();
             $table->string('estado');
             $table->string('ubicacion')->nullable();
-            $table->uuid('categoria_id');
+            $table->foreignId('categoria_id')->constrained('categorias')->onDelete('restrict');
             $table->boolean('activo')->default(true);
             $table->timestamps();
 
-            $table->foreign('categoria_id')
-                  ->references('id')
-                  ->on('categorias')
-                  ->onDelete('restrict');
+            $table->index(['estado', 'activo']);
         });
     }
 

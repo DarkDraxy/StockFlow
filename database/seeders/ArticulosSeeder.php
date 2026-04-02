@@ -18,7 +18,6 @@ class ArticulosSeeder extends Seeder
 
         $articulos = [
             [
-                'id'           => Str::uuid(),
                 'nombre'       => 'Laptop Dell XPS 15',
                 'foto'         => 'laptop_dell.jpg',
                 'estado'       => 'disponible',
@@ -29,7 +28,6 @@ class ArticulosSeeder extends Seeder
                 'updated_at'   => now(),
             ],
             [
-                'id'           => Str::uuid(),
                 'nombre'       => 'Proyector Epson X41+',
                 'foto'         => 'proyector_epson.jpg',
                 'estado'       => 'disponible',
@@ -40,7 +38,6 @@ class ArticulosSeeder extends Seeder
                 'updated_at'   => now(),
             ],
             [
-                'id'           => Str::uuid(),
                 'nombre'       => 'Taladro Bosch 800W',
                 'foto'         => 'taladro_bosch.jpg',
                 'estado'       => 'en_prestamo',
@@ -51,7 +48,6 @@ class ArticulosSeeder extends Seeder
                 'updated_at'   => now(),
             ],
             [
-                'id'           => Str::uuid(),
                 'nombre'       => 'Silla ergonómica',
                 'foto'         => null,
                 'estado'       => 'disponible',
@@ -62,7 +58,6 @@ class ArticulosSeeder extends Seeder
                 'updated_at'   => now(),
             ],
             [
-                'id'           => Str::uuid(),
                 'nombre'       => 'Impresora HP LaserJet',
                 'foto'         => 'impresora_hp.jpg',
                 'estado'       => 'mantenimiento',
@@ -73,7 +68,6 @@ class ArticulosSeeder extends Seeder
                 'updated_at'   => now(),
             ],
             [
-                'id'           => Str::uuid(),
                 'nombre'       => 'Kit de marcadores didácticos',
                 'foto'         => null,
                 'estado'       => 'disponible',

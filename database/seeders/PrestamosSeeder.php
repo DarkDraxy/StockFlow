@@ -22,7 +22,6 @@ class PrestamosSeeder extends Seeder
         $prestamos = [
             // Préstamo activo (taladro en préstamo)
             [
-                'id'               => Str::uuid(),
                 'articulo_id'      => $taladro,
                 'solicitante_id'   => $solicitante1,
                 'custodio_id'      => $custodio1,
@@ -37,7 +36,6 @@ class PrestamosSeeder extends Seeder
             ],
             // Préstamo devuelto en buen estado
             [
-                'id'               => Str::uuid(),
                 'articulo_id'      => $laptop,
                 'solicitante_id'   => $solicitante2,
                 'custodio_id'      => $custodio1,
@@ -52,7 +50,6 @@ class PrestamosSeeder extends Seeder
             ],
             // Préstamo devuelto con daño
             [
-                'id'               => Str::uuid(),
                 'articulo_id'      => $proyector,
                 'solicitante_id'   => $solicitante1,
                 'custodio_id'      => $custodio1,
@@ -67,7 +64,6 @@ class PrestamosSeeder extends Seeder
             ],
             // Solicitud pendiente (aún no entregado)
             [
-                'id'               => Str::uuid(),
                 'articulo_id'      => $silla,
                 'solicitante_id'   => $solicitante2,
                 'custodio_id'      => $custodio1,
