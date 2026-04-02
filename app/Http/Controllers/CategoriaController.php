@@ -80,6 +80,13 @@ class CategoriaController extends Controller
     public function destroy(string $id)
     {
         $categoria = Categoria::findOrFail($id);
+
+        // Verificar si la categoría tiene artículos asociados
+        if ($categoria->articulos()->exists()) {
+            return redirect()->route('categorias.index')
+                             ->with('error', 'No se puede eliminar la categoría porque tiene artículos asociados.');
+        }
+
         $categoria->delete();
 
         return redirect()->route('categorias.index')
