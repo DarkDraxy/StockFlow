@@ -85,7 +85,7 @@ class ArticuloController extends Controller
         ]);
 
         $articulo = Articulo::findOrFail($id);
-        $articulo->fill($request->only('nombre', 'estado', 'ubicacion', 'categoria_id'));
+        $articulo->fill($request->only('nombre', 'estado', 'ubicacion', 'categoria_id', 'activo'));
 
         if ($request->hasFile('foto')) {
             $articulo->foto = $request->file('foto')->store('articulos', 'public');

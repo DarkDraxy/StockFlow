@@ -33,6 +33,7 @@ class UsuarioController extends Controller
     public function store(Request $request)
     {
         $request->validate([
+            'id' => 'required|string|max:255',
             'nombre' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:usuarios,email',
             'password' => 'required|string|min:8|confirmed',
@@ -41,7 +42,7 @@ class UsuarioController extends Controller
             'activo' => 'boolean',
         ]);
 
-        $data = $request->only('nombre', 'email', 'rol_id', 'contacto', 'activo');
+        $data = $request->only('id','nombre', 'email', 'rol_id', 'contacto', 'activo', 'password');
         $data['password'] = bcrypt($request->password);
 
         Usuario::create($data);
@@ -82,8 +83,11 @@ class UsuarioController extends Controller
         ]);
 
         $usuario = Usuario::findOrFail($id);
-        $usuario->update($request->only('nombre', 'email', 'rol_id'));
 
+        // Actualizar campos excepto password
+        $usuario->update($request->only('nombre', 'email', 'rol_id', 'contacto', 'activo'));
+
+        // Si la contraseña viene llena, actualizar por separado
         if ($request->filled('password')) {
             $usuario->password = bcrypt($request->password);
             $usuario->save();

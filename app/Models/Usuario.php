@@ -20,7 +20,7 @@ class Usuario extends Authenticatable
     public $incrementing = false;
     protected $keyType = 'string';
 
-    protected $fillable = ['id', 'nombre', 'email', 'password', 'contacto', 'rol_id'];
+    protected $fillable = ['id', 'nombre', 'email', 'password', 'contacto', 'rol_id', 'activo'];
 
     protected $hidden = ['password', 'remember_token',];
 
