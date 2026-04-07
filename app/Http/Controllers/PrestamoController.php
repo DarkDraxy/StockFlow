@@ -25,8 +25,10 @@ class PrestamoController extends Controller
     public function create()
     {
         $articulos = Articulo::where('estado', 'disponible')->get();
-        $usuarios = Usuario::where('activo', true)->get();
-        return view('prestamos.create', compact('articulos', 'usuarios'));
+
+        $solicitantes = Usuario::where('rol_id', 3)->get();
+        $custodios = Usuario::where('rol_id', 2)->get();
+        return view('prestamos.create', compact('articulos', 'solicitantes', 'custodios'));
     }
 
     /**
@@ -50,8 +52,6 @@ class PrestamoController extends Controller
         }
 
         $prestamo = new Prestamo($request->all());
-        $prestamo->id = (string) Str::uuid();
-        $prestamo->estado = 'pendiente';
         $prestamo->fecha_solicitud = now();
         $prestamo->save();
 
@@ -78,46 +78,58 @@ class PrestamoController extends Controller
     {
         $prestamo = Prestamo::with('articulos', 'solicitante', 'custodio')->findOrFail($id);
         $articulos = Articulo::where('estado', 'disponible')->orWhere('id', $prestamo->articulo_id)->get();
-        $usuarios = Usuario::where('activo', true)->get();
-        return view('prestamos.edit', compact('prestamo', 'articulos', 'usuarios'));
+        $solicitantes = Usuario::where('rol_id', 3)->get();
+        $custodios = Usuario::where('rol_id', 2)->get();
+        return view('prestamos.edit', compact('prestamo', 'articulos', 'solicitantes', 'custodios'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
+
     public function update(Request $request, string $id)
     {
+
         $request->validate([
-            'articulo_id' => 'required|exists:articulos,id',
+            'articulo_id'    => 'required|exists:articulos,id',
             'solicitante_id' => 'required|exists:usuarios,id',
-            'custodio_id' => 'required|exists:usuarios,id',
-            'fecha_limite' => 'required|date|after:today',
+            'custodio_id'    => 'required|exists:usuarios,id',
+            'estado'         => 'required|in:pendiente,aprobado,entregado,devuelto,rechazado,cancelado',
+            'fecha_limite'   => 'nullable|date',
         ]);
 
         $prestamo = Prestamo::findOrFail($id);
-
-        // Si cambia el artículo, verificar disponibilidad y actualizar estados
-        if ($prestamo->articulo_id !== $request->articulo_id) {
+        if ($prestamo->articulo_id != $request->articulo_id) {
             $nuevoArticulo = Articulo::findOrFail($request->articulo_id);
             if ($nuevoArticulo->estado !== 'disponible') {
                 return redirect()->back()
-                                 ->withInput()
-                                 ->with('error', 'El nuevo artículo no está disponible.');
+                                ->withInput()
+                                ->with('error', 'El nuevo artículo no está disponible.');
             }
 
-            // Liberar artículo anterior si no fue devuelto
             if ($prestamo->estado !== 'devuelto') {
-                $prestamo->articulos->update(['estado' => 'disponible']);
+                Articulo::where('id', $prestamo->articulo_id)
+                        ->update(['estado' => 'disponible']);
             }
 
-            // Marcar nuevo artículo como en préstamo
             $nuevoArticulo->update(['estado' => 'en_prestamo']);
         }
 
-        $prestamo->update($request->all());
+        $data = [
+            'articulo_id'       => $request->articulo_id,
+            'solicitante_id'    => $request->solicitante_id,
+            'custodio_id'       => $request->custodio_id,
+            'estado'            => $request->estado,
+            'estado_devolucion' => $request->estado_devolucion,
+        ];
+
+        if ($request->filled('fecha_solicitud'))  $data['fecha_solicitud']  = $request->fecha_solicitud;
+        if ($request->filled('fecha_entrega'))    $data['fecha_entrega']    = $request->fecha_entrega;
+        if ($request->filled('fecha_limite'))     $data['fecha_limite']     = $request->fecha_limite;
+        if ($request->filled('fecha_devolucion')) $data['fecha_devolucion'] = $request->fecha_devolucion;
+
+        $prestamo->update($data);
+
 
         return redirect()->route('prestamos.index')
-                         ->with('success', 'Préstamo actualizado exitosamente.');
+                        ->with('success', 'Préstamo actualizado exitosamente.');
     }
 
     /**
@@ -129,7 +141,8 @@ class PrestamoController extends Controller
 
         // Liberar el artículo si no ha sido devuelto
         if ($prestamo->estado !== 'devuelto') {
-            $prestamo->articulos->update(['estado' => 'disponible']);
+            Articulo::where('id', $prestamo->articulo_id)
+                    ->update(['estado' => 'disponible']);
         }
 
         $prestamo->delete();

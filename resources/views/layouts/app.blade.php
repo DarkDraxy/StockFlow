@@ -17,6 +17,7 @@
                 <a class="nav-link" href="{{ route('prestamos.index') }}">Préstamos</a>
                 <a class="nav-link" href="{{ route('roles.index') }}">Roles</a>
                 <a class="nav-link" href="{{ route('usuarios.index') }}">Usuarios</a>
+                <a class="nav-link" href="{{ route('prestamos.index') }}">Préstamos</a>
             </div>
         </div>
     </nav>
